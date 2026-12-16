@@ -19,8 +19,7 @@ the wallpaper current:
   their turn too.
 - **It fits your screen.** Pinwall detects your resolution and where your taskbar is, and every
   column ends on the same clean line.
-- **Your password stays with Pinterest.** You sign in on Pinterest's own page in a small
-  window, then pick a board from a list. Pinwall never sees your password.
+- **Your password remains with Pinterest.** You log in through Pinterest's own page within a small window, then select a board from a list. Pinwall never accesses your password.
 
 Good for vision boards, mood boards, travel inspiration, or just a desktop that isn't the
 same photo for three years.
@@ -37,8 +36,7 @@ same photo for three years.
    blocks it inside other apps. If you made your account with Google, use the QR code.)
 4. Pick a board, adjust the look if you want, and click **Save & set wallpaper**.
 
-That's it. Close the window and Pinwall keeps running in the tray. Click the tray icon any
-time to change settings.
+That's it. Close the window and Pinwall continues running in the tray. Click the tray icon anytime to change settings.
 
 > The board has to be **public**. If Pinwall ever says it can't see your board, your
 > Pinterest sign-in has probably expired: click **Sign in to Pinterest** again.
