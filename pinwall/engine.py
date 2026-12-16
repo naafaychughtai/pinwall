@@ -707,6 +707,20 @@ def repair_column(store, cfg, ids, target, by_id, unused, keep=()):
                         options.append((2, c, [u]))
         best = [(n, c, used) for n, c, used in options
                 if c and column_ok(store, cfg, c, target, by_id)]
+    if not best:                                               # fill with several pins
+        lo = 1 - cfg["max_crop"]
+        rng = random.Random(len(ids) * 7919 + len(pool))
+        for _ in range(400):
+            cand, used, order = list(ids), [], pool[:]
+            rng.shuffle(order)
+            for u in order:
+                if column_scale(store, cfg, cand + [u], target, by_id) >= lo:
+                    cand.append(u)
+                    used.append(u)
+                    if column_ok(store, cfg, cand, target, by_id):
+                        break
+            if used and column_ok(store, cfg, cand, target, by_id):
+                best.append((len(used), cand, used))
     if not best:
         return None
     n, cols, used = min(best, key=lambda o: (o[0], lk(o[1])))
@@ -730,12 +744,38 @@ def _locate(plan, pin_id):
 
 
 def _repair_all(store, cfg, plan, by_id, unused, cols, keep=()):
-    targets = column_targets(cfg, plan["hero_h"])
-    for c in cols:
-        fixed = repair_column(store, cfg, plan["columns"][c], targets[c], by_id, unused, keep)
-        if fixed is None:
-            return False
-        plan["columns"][c] = fixed
+    """Repair the given columns. If a column under the big photo can't be fixed, try
+    nudging the big photo's height (within its crop limit), which only affects the two
+    columns under it. Other columns are never touched."""
+    def attempt(hero_h):
+        p = json.loads(json.dumps(plan))
+        u = list(unused)
+        p["hero_h"] = hero_h
+        targets = column_targets(cfg, hero_h)
+        todo = sorted(set(cols) | (hero_cols if hero_h != plan["hero_h"] else set()))
+        for c in todo:
+            fixed = repair_column(store, cfg, p["columns"][c], targets[c], by_id, u, keep)
+            if fixed is None:
+                return None
+            p["columns"][c] = fixed
+        return p, u
+
+    _, _, _, _, hc = geometry(cfg)
+    hero_cols = {hc, hc + 1}
+    result = attempt(plan["hero_h"])
+    if result is None and hero_cols & set(cols):
+        lo, hi = hero_range(cfg, pin_ratio(store, by_id[plan["hero"]]))
+        heights = sorted(range(int(lo), int(hi) + 1, 6), key=lambda h: abs(h - plan["hero_h"]))
+        for h in heights:
+            result = attempt(h)
+            if result:
+                break
+    if result is None:
+        return False
+    p, u = result
+    plan.clear()
+    plan.update(p)
+    unused[:] = u
     return True
 
 

@@ -440,3 +440,37 @@ class StableLayoutTests(PinEditTests):
         after = self.preview()
         self.assertEqual(self.ids(after)[0], t["id"])
         self.assert_only_changed(self.first, after, {t["x"], col_x[hc], col_x[hc + 1]})
+
+
+class StableAcrossTimeTests(unittest.TestCase):
+    """Layouts differ every rearrange period, so check hiding in many periods."""
+
+    def test_hide_never_moves_other_columns(self):
+        fake = FakePinterest(n=40, seed=3)
+        s = dict(settings.DEFAULTS, board_url="https://www.pinterest.com/u/b/", photos=14)
+        cfg = settings.engine_config(s, SCREEN)
+        for k in range(12):
+            with tempfile.TemporaryDirectory() as d, \
+                    mock.patch.object(engine, "http_get", fake.http_get), \
+                    mock.patch.object(engine.time, "time", return_value=1797400000 + k * 3 * 3600):
+                store = engine.Store(Path(d))
+                feed = lambda u: (fake.pins, True)
+                before = engine.refresh(store, cfg, preview=True, fetcher=feed)
+                for victim in before["tiles"][1:4]:
+                    cur = engine.refresh(store, cfg, fetch=False, preview=True, fetcher=feed)
+                    engine.edit_pin(store, cfg, "hide", victim["id"])
+                    after = engine.refresh(store, cfg, fetch=False, preview=True, fetcher=feed)
+                    cols = lambda r: {t["x"]: [] for t in r["tiles"][1:]}
+                    b, a = cols(cur), cols(after)
+                    for t in cur["tiles"][1:]:
+                        b[t["x"]].append(t["id"])
+                    for t in after["tiles"][1:]:
+                        a.setdefault(t["x"], []).append(t["id"])
+                    col_w, col_x, _, _, hc = engine.geometry(cfg)
+                    allowed = {victim["x"]}
+                    if victim["x"] in (col_x[hc], col_x[hc + 1]):
+                        allowed |= {col_x[hc], col_x[hc + 1]}
+                    for x in b:
+                        if x not in allowed:
+                            self.assertEqual(b[x], a.get(x), f"period {k}: column {x} moved")
+                    self.assertNotIn(victim["id"], [t["id"] for t in after["tiles"]])
