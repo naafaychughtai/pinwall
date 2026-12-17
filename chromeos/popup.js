@@ -39,8 +39,8 @@ function showState(state) {
   if (state) {   // without a state, only refresh the labels below
     $("status").textContent = state.status || (settings.boardUrl ? "" : "Pick a board to get started.");
     showError(state.error);
-    $("not-chromeos").hidden = state.onChromeOS !== false;
   }
+  $("not-chromeos").hidden = !!chrome.wallpaper;
   $("paused-tag").hidden = !settings.paused;
   $("pause").textContent = settings.paused ? "Resume" : "Pause";
   const cur = chosen || (settings.boardUrl && { name: settings.boardName, url: settings.boardUrl });

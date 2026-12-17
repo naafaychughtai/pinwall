@@ -2,9 +2,13 @@
   "manifest_version": 3,
   "name": "Pinwall",
   "version": "1.0.0",
-  "description": "Turns a Pinterest board into a ChromeOS wallpaper that keeps itself up to date.",
+  "description": "Turns a Pinterest board into a Chromebook wallpaper collage that updates itself as you save new pins.",
   "minimum_chrome_version": "116",
-  "permissions": ["wallpaper", "storage", "alarms"],
+  "permissions": [
+    "wallpaper",
+    "storage",
+    "alarms"
+  ],
   "host_permissions": [
     "https://*.pinterest.com/*",
     "https://i.pinimg.com/*",
@@ -28,5 +32,6 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "homepage_url": "https://github.com/naafaychughtai/pinwall"
 }
