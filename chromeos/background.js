@@ -98,16 +98,26 @@ async function render(cfg, plan, byId) {
   return canvas.convertToBlob({ type: "image/jpeg", quality: 0.92 });
 }
 
+// Chrome 148+ also offers extension APIs under `browser`, so look in both places.
+const wallpaperApi = () => (globalThis.chrome && chrome.wallpaper) ||
+  (globalThis.browser && globalThis.browser.wallpaper) || null;
+
+async function platformOs() {
+  try { return (await chrome.runtime.getPlatformInfo()).os; } catch { return "?"; }
+}
+
+// Returns {ok, error}. ok=null means this context has no wallpaper API at all.
 async function setWallpaper(blob) {
   const cache = await caches.open(CACHE);
   await cache.put(PREVIEW_KEY, new Response(blob, { headers: { "Content-Type": "image/jpeg" } }));
-  if (!chrome.wallpaper) return false;   // not on ChromeOS
-  await chrome.wallpaper.setWallpaper({
-    data: await blob.arrayBuffer(),
-    layout: "CENTER_CROPPED",
-    filename: "pinwall",
-  });
-  return true;
+  const api = wallpaperApi();
+  if (!api) return { ok: null, error: "" };
+  try {
+    await api.setWallpaper({ data: await blob.arrayBuffer(), layout: "CENTER_CROPPED", filename: "pinwall" });
+    return { ok: true, error: "" };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e) };
+  }
 }
 
 // ---------------------------------------------------------------- the main job
@@ -159,11 +169,14 @@ async function doRefresh({ force = false, fetchNow = false } = {}) {
 
   if (force || look !== state.lastLook) {
     const byId = Object.fromEntries(state.pins.map((p) => [p.id, p]));
-    const onChromeOS = await setWallpaper(await render(cfg, plan, byId));
+    const res = await setWallpaper(await render(cfg, plan, byId));
     if (plan) L.markShown(state, plan, now);
     state.lastLook = look;
     state.lastSet = now;
-    state.onChromeOS = onChromeOS;
+    state.wallpaperSet = res.ok;            // true, false (error) or null (no API here)
+    state.wallpaperError = res.error;
+    state.diag = `os=${await platformOs()} · background wallpaper API: ${wallpaperApi() ? "yes" : "missing"}` +
+      (res.error ? ` · error: ${res.error}` : "");
   }
   const count = plan ? 1 + plan.columns.flat().length : 0;
   const total = (state.pins || []).filter((p) => !p.gone).length;

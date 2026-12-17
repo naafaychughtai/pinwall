@@ -46,3 +46,9 @@ label { display: flex; align-items: center; gap: 6px; }
 .field select { margin-top: 3px; }
 input[type=checkbox] { accent-color: var(--accent); }
 a { color: var(--accent); }
+.issue { margin-top: 10px; padding: 10px 12px; border: 1px solid #5a4632; background: #221b14;
+  border-radius: 10px; }
+.issue p { margin: 0 0 8px; }
+.issue button { width: 100%; }
+.diag { font: 11px/1.4 ui-monospace, monospace; color: var(--muted); margin-top: 8px !important;
+  word-break: break-word; user-select: text; }

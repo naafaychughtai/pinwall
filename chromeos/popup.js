@@ -4,6 +4,48 @@ const $ = (id) => document.getElementById(id);
 const send = (msg) => chrome.runtime.sendMessage(msg);
 let settings = { ...DEFAULTS };
 let chosen = null;      // {url, name} picked in this session, not saved yet
+let lastState = {};
+
+const wallpaperApi = () => (globalThis.chrome && chrome.wallpaper) ||
+  (globalThis.browser && globalThis.browser.wallpaper) || null;
+
+async function previewBlob() {
+  const r = await (await caches.open("pinwall-images")).match("https://pinwall.local/preview.jpg");
+  return r ? r.blob() : null;
+}
+
+// If the background part couldn't change the wallpaper, try from here (the popup can use
+// more of Chrome than the background part can on some devices).
+async function applyFromPopup() {
+  const { state = {} } = await chrome.storage.local.get("state");
+  if (state.wallpaperSet === true || !state.lastLook || state.popupLook === state.lastLook) return;
+  const api = wallpaperApi();
+  const blob = await previewBlob();
+  if (!blob) return;
+  let ok = null, error = "";
+  if (api) {
+    try {
+      await api.setWallpaper({ data: await blob.arrayBuffer(), layout: "CENTER_CROPPED", filename: "pinwall" });
+      ok = true;
+    } catch (e) { ok = false; error = String((e && e.message) || e); }
+  }
+  const { state: cur = {} } = await chrome.storage.local.get("state");
+  cur.popupSet = ok;
+  cur.popupError = error;
+  cur.popupLook = ok ? cur.lastLook : null;
+  await chrome.storage.local.set({ state: cur });
+}
+
+async function downloadWallpaper() {
+  const blob = await previewBlob();
+  if (!blob) { showError("There's no wallpaper yet. Click Save first."); return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "pinwall-wallpaper.jpg";
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
 
 // The wallpaper is drawn at the screen's real pixel size, with room left for the shelf.
 function screenInfo() {
@@ -37,10 +79,25 @@ async function showPreview() {
 
 function showState(state) {
   if (state) {   // without a state, only refresh the labels below
+    lastState = state;
     $("status").textContent = state.status || (settings.boardUrl ? "" : "Pick a board to get started.");
     showError(state.error);
   }
-  $("not-chromeos").hidden = !!chrome.wallpaper;
+  const st = lastState;
+  const done = st.wallpaperSet === true || (st.popupSet === true && st.popupLook === st.lastLook);
+  const tried = st.lastLook && (st.wallpaperSet != null || "popupSet" in st);
+  $("wall-issue").hidden = done || !tried;
+  if (!done && tried) {
+    const err = st.popupError || st.wallpaperError;
+    $("wall-issue-text").textContent = err
+      ? `ChromeOS didn't accept the new wallpaper: ${err}`
+      : wallpaperApi() || st.wallpaperSet === false
+        ? "Pinwall couldn't change the wallpaper."
+        : "This Chrome isn't letting Pinwall change the wallpaper (only Chromebooks allow it). " +
+          "On Windows, use the Pinwall app for Windows instead.";
+    $("diag").textContent = `Details: ${st.diag || "-"} · popup wallpaper API: ${wallpaperApi() ? "yes" : "missing"}` +
+      (st.popupError ? ` · popup error: ${st.popupError}` : "") + ` · v${chrome.runtime.getManifest().version}`;
+  }
   $("paused-tag").hidden = !settings.paused;
   $("pause").textContent = settings.paused ? "Resume" : "Pause";
   const cur = chosen || (settings.boardUrl && { name: settings.boardName, url: settings.boardUrl });
@@ -113,8 +170,9 @@ async function save() {
     screen: screenInfo(),
   };
   const r = await send({ type: "save", settings });
-  busy(false);
   if (!r.ok) showError(r.error);
+  await applyFromPopup();
+  busy(false);
   chosen = null;
   await refreshView();
 }
@@ -122,8 +180,9 @@ async function save() {
 async function action(type, label) {
   busy(true, label);
   const r = await send({ type });
-  busy(false);
   if (!r.ok) showError(r.error);
+  await applyFromPopup();
+  busy(false);
   await refreshView();
 }
 
@@ -150,6 +209,7 @@ async function init() {
     await chrome.storage.local.set({ settings });
   }
   fill();
+  await applyFromPopup();   // catch up on any update the background part couldn't apply
   await refreshView();
 
   $("photos").addEventListener("input", () => { $("photos-val").textContent = $("photos").value; });
@@ -162,6 +222,7 @@ async function init() {
   $("refresh").addEventListener("click", () => action("refreshNow", "Checking your board…"));
   $("shuffle-now").addEventListener("click", () => action("shuffle", "Rearranging…"));
   $("pause").addEventListener("click", togglePause);
+  $("download").addEventListener("click", downloadWallpaper);
   $("open-pinterest").addEventListener("click", () => chrome.tabs.create({ url: "https://www.pinterest.com/login/" }));
   chrome.storage.onChanged.addListener((ch) => {
     if (ch.state) { showState(ch.state.newValue); showPreview(); }

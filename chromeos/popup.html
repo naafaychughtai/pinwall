@@ -75,12 +75,13 @@
     <button id="shuffle-now">Shuffle</button>
     <button id="pause">Pause</button>
   </div>
-  <p id="not-chromeos" class="note" hidden>
-    Only Chromebooks let Chrome change the desktop wallpaper, so here Pinwall can only show
-    the preview. On Windows, use the
-    <a href="https://github.com/naafaychughtai/pinwall#download" target="_blank" rel="noopener">Pinwall app for Windows</a>
-    instead.
-  </p>
+  <div id="wall-issue" class="issue" hidden>
+    <p id="wall-issue-text"></p>
+    <button id="download">Download wallpaper image</button>
+    <p class="note">Then open the image in the Files app and choose <b>Set as wallpaper</b>.
+      It won't update on its own this way.</p>
+    <p id="diag" class="diag"></p>
+  </div>
 
   <script type="module" src="popup.js"></script>
 </body>
