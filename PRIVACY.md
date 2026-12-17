@@ -1,9 +1,8 @@
 # Pinwall privacy policy
 
-_Last updated: December 16, 2026_
+_Last updated: December 17, 2026_
 
-This policy covers Pinwall for Windows and the Pinwall Chrome extension for Chromebooks.
-Pinwall is an open-source project by Naafay Chughtai, with code at
+Pinwall is an open-source Windows app by Naafay Chughtai, with code at
 https://github.com/naafaychughtai/pinwall.
 
 ## The short version
@@ -15,24 +14,20 @@ sell or share any data, and the developer never receives any of it.
 ## What Pinwall reads
 
 - **Your Pinterest boards.** Pinwall reads the board you pick: which pins are on it and their
-  images. To do this, it sends requests to pinterest.com and i.pinimg.com from your computer,
-  using your existing Pinterest sign-in.
-  - In the Chrome extension, those requests use the sign-in already in your Chrome browser.
-    The extension never sees, reads or stores your Pinterest password or sign-in cookies.
-  - In the Windows app, you sign in on Pinterest's own page. Pinwall saves the resulting
-    session on your computer, encrypted with Windows, so it can keep reading your board. It
-    never sees your password.
-- **Your screen size**, so the collage fits your display.
+  images. To do this, it sends requests to pinterest.com and i.pinimg.com from your computer.
+  You sign in on Pinterest's own page; Pinwall saves the resulting session on your computer,
+  encrypted with Windows, so it can keep reading your board. It never sees your password.
+- **Your screen size and taskbar position**, so the collage fits your display.
 
 Pinwall only reads. It never pins, follows, comments, or changes anything on your
 Pinterest account.
 
 ## What Pinwall stores, and where
 
-Only on your own computer:
+Only on your own computer, in `%APPDATA%\Pinwall`:
 
-- your settings (the board you picked, your Pinterest username, how many photos, colors,
-  timing)
+- your settings (the board you picked, how many photos, colors, timing)
+- your Pinterest sign-in session, encrypted with Windows
 - a cache of the board's images, and the wallpaper it made
 - which pins it has shown recently, so the photos rotate fairly
 
@@ -40,10 +35,8 @@ Nothing is sent anywhere else. Pinwall has no analytics, ads or tracking.
 
 ## Deleting your data
 
-- **Chrome extension:** remove Pinwall in `chrome://extensions`. Chrome deletes its settings
-  and cached images.
-- **Windows app:** click **Sign out** in Pinwall to delete the saved sign-in, then delete
-  `Pinwall.exe` and the `%APPDATA%\Pinwall` folder.
+Click **Sign out** in Pinwall to delete the saved sign-in. To remove everything, quit
+Pinwall, delete `Pinwall.exe`, and delete the `%APPDATA%\Pinwall` folder.
 
 ## Contact
 

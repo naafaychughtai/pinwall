@@ -10,8 +10,8 @@ Save a pin on your phone, and it shows up on your desktop within the hour.</p>
 
 Pinwall takes the latest pins from one of your Pinterest boards and arranges them into a
 masonry collage, the same staggered grid Pinterest uses, sized exactly to your screen. Then it
-sets that collage as your wallpaper and keeps it current. It runs on **Windows** (an app in the
-tray next to the clock) and on **Chromebooks** (a Chrome extension):
+sets that collage as your Windows wallpaper. It sits in the tray next to the clock and keeps
+the wallpaper current:
 
 - **New pins show up automatically.** Your newest pin takes the big spot in the middle, and
   every new pin is guaranteed a place for its first two days.
@@ -24,21 +24,9 @@ tray next to the clock) and on **Chromebooks** (a Chrome extension):
 Good for vision boards, mood boards, travel inspiration, or just a desktop that isn't the
 same photo for three years.
 
-## Download
+## Get started
 
-Pick the version for your computer. Both are free and come from the
-[latest release](../../releases/latest).
-
-| Your computer | Download | What you get |
-|---|---|---|
-| **Windows 10 or 11** | [⬇ Pinwall for Windows (Pinwall.exe)](../../releases/latest/download/Pinwall.exe) | A small app that sits in the tray |
-| **Chromebook (ChromeOS)** | [⬇ Pinwall for ChromeOS (Pinwall-ChromeOS.zip)](../../releases/latest/download/Pinwall-ChromeOS.zip) | A Chrome extension |
-
-Pinwall doesn't run on Mac yet.
-
-## Get started on Windows
-
-1. Download **[Pinwall.exe](../../releases/latest/download/Pinwall.exe)**.
+1. Download **Pinwall.exe** from the [latest release](../../releases/latest).
 2. Move it somewhere permanent, like your Documents folder, and double-click it.
    Windows may say it "protected your PC" because the app isn't from a big publisher.
    Click **More info → Run anyway**.
@@ -48,38 +36,10 @@ Pinwall doesn't run on Mac yet.
    blocks it inside other apps. If you made your account with Google, use the QR code.)
 4. Pick a board, adjust the look if you want, and click **Save & set wallpaper**.
 
-That's it. Close the window and Pinwall keeps running in the tray. Click the tray icon any
-time to change settings.
+That's it. Close the window and Pinwall continues running in the tray. Click the tray icon anytime to change settings.
 
 > The board has to be **public**. If Pinwall ever says it can't see your board, your
 > Pinterest sign-in has probably expired: click **Sign in to Pinterest** again.
-
-## Get started on a Chromebook
-
-Chromebooks can't run Windows apps, but ChromeOS lets Chrome extensions change the
-wallpaper, so the Chromebook version is an extension. Installing it takes about 2 minutes.
-
-1. Download **[Pinwall-ChromeOS.zip](../../releases/latest/download/Pinwall-ChromeOS.zip)**.
-2. Open it in the **Files** app and drag the **Pinwall** folder into **My files**. Leave it
-   there: Chrome loads Pinwall from that folder, so deleting it removes Pinwall.
-3. In Chrome, go to `chrome://extensions` and turn on **Developer mode** (top right).
-4. Click **Load unpacked** and choose the **Pinwall** folder.
-5. Click the puzzle-piece icon in Chrome's toolbar and pin **Pinwall**.
-6. Sign in at [pinterest.com](https://www.pinterest.com) in Chrome if you aren't already.
-   Pinwall uses that sign-in to read your boards and never sees your password.
-7. Click the Pinwall icon. Your username and boards load by themselves. If they don't, type
-   your username and click **Find my boards**, or paste a board link.
-8. Pick a board, adjust the look, and click **Save & set wallpaper**. The first time takes
-   about a minute while it downloads your pins.
-
-After that, Pinwall checks your board and rearranges the photos on its own, even with the
-popup closed. If you change displays, open the popup once so it picks up the new screen size.
-
-> **School or work Chromebook?** Your administrator may have turned off Developer mode or
-> extensions. If so, Pinwall can't be installed on it.
-
-**To update:** download the new zip, replace the files in your **Pinwall** folder, then click
-the reload arrow on Pinwall's card in `chrome://extensions`.
 
 ## Settings
 
@@ -93,10 +53,7 @@ the reload arrow on Pinwall's card in `chrome://extensions`.
 | Screen | Detected automatically. You can set a custom size if you want |
 | Start with Windows | On by default |
 
-The Chromebook version has the same board, look and timing settings, plus **Refresh now**,
-**Shuffle** and **Pause** buttons in its popup. The settings below are Windows-only for now.
-
-**Edit individual photos (Windows):** click any photo in the preview to select it, then:
+**Edit individual photos:** click any photo in the preview to select it, then:
 
 - **Swap…** pick another pin from your board. The picker sorts them into pins that fit the
   spot exactly, pins that fit with small changes to that one column, and pins that won't fit
@@ -156,12 +113,7 @@ py -3.12 -m venv .venv
 powershell -ExecutionPolicy Bypass -File build.ps1   # build dist\Pinwall.exe
 ```
 
-Pushing a tag like `v1.0.0` makes GitHub Actions build `Pinwall.exe`, zip the ChromeOS
-extension into `Pinwall-ChromeOS.zip`, and attach both to a release.
-
-**The Chromebook extension** is plain JavaScript in `chromeos/` with no build step. To try
-changes, load that folder with **Load unpacked** in `chrome://extensions`. The wallpaper only
-changes on ChromeOS; in Chrome on other systems the popup shows a preview instead.
+Pushing a tag like `v1.0.0` makes GitHub Actions build `Pinwall.exe` and attach it to a release.
 
 ```
 pinwall/
@@ -174,12 +126,10 @@ pinwall/
   app.py        tray icon and settings window (CustomTkinter + pystray)
   system.py     start with Windows, single running copy
 tests/          layout, sync and link-parsing tests (no network needed)
-chromeos/       the Chromebook version (Chrome extension)
-  layout.js       the same layout engine, ported to JavaScript
-  pinterest.js    reads boards using the browser's Pinterest sign-in
-  background.js   timers, image cache, drawing, chrome.wallpaper
-  popup.*         the settings popup
 ```
+
+What changed over time, including approaches that were tried and dropped, is in
+[docs/TIMELINE.md](docs/TIMELINE.md). Read it before starting new work.
 
 ## FAQ
 
@@ -196,11 +146,10 @@ then delete `Pinwall.exe` and the `%APPDATA%\Pinwall` folder.
 **Multiple monitors?** Pinwall sizes the wallpaper for your main screen, and Windows fills the
 others with it. Proper multi-monitor support is on the roadmap.
 
-**Chromebook files?** Chrome keeps the extension's settings and cached images itself.
-Removing Pinwall in `chrome://extensions` deletes them. Your wallpaper stays until you change
-it in **Settings → Wallpaper**.
+**Mac or Chromebook?** Not yet. Windows only for now. (A Chromebook version was tried; Chrome
+no longer lets extensions change the wallpaper. See [docs/TIMELINE.md](docs/TIMELINE.md).)
 
-**Mac?** Not yet. Windows and Chromebook only for now.
+**Privacy?** See [PRIVACY.md](PRIVACY.md). Pinwall collects nothing; everything stays on your computer.
 
 ## Roadmap
 
